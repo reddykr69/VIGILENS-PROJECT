@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VigiLens — AI Surveillance Dashboard</title>
+    <meta name="description" content="VigiLens: Real-time AI surveillance with abandoned object detection, alert history, and live analytics.">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css?v=28">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- ═══════════════════════ LOGIN ═══════════════════════ -->
+<div id="login-screen" class="login-overlay">
+    <div class="login-bg-grid"></div>
+    <div class="login-card">
+        <div class="login-logo">
+            <div class="eye-wrapper">
+                <div class="eye-lid"></div>
+                <div class="eye-iris-ring"></div>
+                <div class="eye-iris"></div>
+                <div class="eye-pupil"></div>
+                <div class="eye-scanner"></div>
+            </div>
+        </div>
+        <h1 class="login-title">VigiLens</h1>
+        <p class="login-sub">AI Surveillance Console — v2.0</p>
+
+        <form id="login-form" autocomplete="off">
+            <div class="field-wrap">
+                <div class="field-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                </div>
+                <input type="text" id="username" placeholder="Username (Email)" required autocomplete="off">
+            </div>
+            <div class="field-wrap">
+                <div class="field-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                </div>
+                <input type="password" id="password" placeholder="Password" required>
+                <button type="button" class="pw-toggle" id="pw-toggle" tabindex="-1">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                </button>
+            </div>
+            <div id="login-error" class="login-error hidden">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                <span id="login-error-msg">Incorrect credentials.</span>
+            </div>
+            <button type="submit" class="login-btn" id="login-btn">
+                <span>Access Console</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </button>
+        </form>
+
+        <!-- ═══════════════════════ REGISTER ═══════════════════════ -->
+        <form id="register-form" autocomplete="off" class="hidden">
+            <div class="field-wrap">
+                <div class="field-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                </div>
+                <input type="text" id="reg-name" placeholder="Full Name" required autocomplete="off">
+            </div>
+            <div class="field-wrap">
+                <div class="field-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                </div>
+                <input type="text" id="reg-phone" placeholder="Phone Number" required autocomplete="off">
+            </div>
+            <div class="field-wrap select-wrap-container">
+                <div class="field-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                </div>
+                <select id="reg-role" required class="styled-select">
+                    <option value="" disabled selected>Select Designation / Role</option>
+                    <option value="Security Officer">Security Officer</option>
+                    <option value="Monitor Admin">Monitor Admin</option>
+                    <option value="Facility Manager">Facility Manager</option>
+                </select>
+            </div>
+            <div class="field-wrap">
+                <div class="field-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21V5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v16"></path><path d="M12 11h.01"></path><path d="M12 15h.01"></path><path d="M12 7h.01"></path></svg>
+                </div>
+                <input type="text" id="reg-department" placeholder="Department (e.g. Terminal 1)" required autocomplete="off">
+            </div>
+            <div class="field-wrap">
+                <div class="field-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                </div>
+                <input type="email" id="reg-email" placeholder="Email Address" required autocomplete="off">
+            </div>
+            <div class="field-wrap">
+                <div class="field-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                </div>
+                <input type="password" id="reg-password" placeholder="Password" required>
+                <button type="button" class="pw-toggle" id="reg-pw-toggle" tabindex="-1">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                </button>
+            </div>
+            <div class="field-wrap">
+                <div class="field-icon">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                </div>
+                <input type="password" id="reg-confirm-password" placeholder="Confirm Password" required>
+                <button type="button" class="pw-toggle" id="reg-confirm-pw-toggle" tabindex="-1">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                </button>
+            </div>
+            <div id="reg-error" class="login-error hidden">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                <span id="reg-error-msg">Registration failed.</span>
+            </div>
+            <button type="submit" class="login-btn" id="reg-btn">
+                <span>Create Account</span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </button>
+        </form>
+
+        <div class="auth-toggle-container">
+            <button type="button" id="btn-toggle-auth" class="auth-toggle-link">New Registration</button>
+        </div>
+
+
+        <div class="login-footer">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+            <span>Authorized Personnel Only</span>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════ APP ═══════════════════════ -->
+<div id="app-container" class="app-layout hidden">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-top">
+            <div class="sidebar-logo">
+                <div class="eye-wrapper">
+                    <div class="eye-lid"></div>
+                    <div class="eye-iris-ring"></div>
+                    <div class="eye-iris"></div>
+                    <div class="eye-pupil"></div>
+                    <div class="eye-scanner"></div>
+                </div>
+            </div>
+            <div class="sidebar-brand">
+                <span class="sb-name">VigiLens</span>
+                <span class="sb-sub">Surveillance AI</span>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <span class="nav-label">NAVIGATION</span>
+            <button class="nav-item active" id="nav-dashboard" data-tooltip="Live Dashboard">
+                <div class="nav-icon">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"></rect><rect x="14" y="3" width="7" height="5"></rect><rect x="14" y="12" width="7" height="9"></rect><rect x="3" y="16" width="7" height="5"></rect></svg>
+                </div>
+                <span>Dashboard</span>
+            </button>
+            <button class="nav-item" id="nav-history" data-tooltip="Alert History">
+                <div class="nav-icon">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                </div>
+                <span>Alert History</span>
+                <span class="nav-badge hidden" id="history-badge">0</span>
+            </button>
+            <button class="nav-item" id="nav-settings" data-tooltip="Settings">
+                <div class="nav-icon">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                </div>
+                <span>Settings</span>
+            </button>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-chip">
+                <div class="user-avatar" id="sidebar-user-avatar">AD</div>
+                <div class="user-info">
+                    <span class="user-name" id="sidebar-user-name">Admin</span>
+                    <span class="user-status" id="sidebar-user-status">
+                        <span class="status-dot active"></span>
+                        <span id="sidebar-user-role">Online</span>
+                    </span>
+                </div>
+            </div>
+            <button id="logout-btn" class="logout-btn" title="Log Out">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+            </button>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- ─── PAGE 1: DASHBOARD ─── -->
+        <section id="page-dashboard" class="page active">
+
+            <!-- TOP BAR -->
+            <div class="topbar">
+                <div class="topbar-left">
+                    <div class="page-heading">
+                        <h1>Live Monitoring</h1>
+                        <p>Real-time AI object detection and threat assessment</p>
+                    </div>
+                </div>
+                <div class="topbar-right">
+                    <!-- Custom dark-themed dropdown -->
+                    <div class="custom-dropdown" id="cam-dropdown">
+                        <button class="dropdown-trigger" id="dropdown-trigger">
+                            <div class="dropdown-trigger-left">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                                <span id="dropdown-selected">Scanning cameras…</span>
+                            </div>
+                            <svg class="dropdown-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                        </button>
+                        <div class="dropdown-menu hidden" id="dropdown-menu">
+                            <div class="dropdown-section-label">LIVE CAMERAS</div>
+                            <div id="dropdown-camera-items"></div>
+                            <div class="dropdown-divider"></div>
+                            <button class="dropdown-item dropdown-file-btn" id="dropdown-open-file">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                                <span>Browse Video File…</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button id="btn-refresh" class="icon-btn" title="Refresh camera list">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path></svg>
+                    </button>
+
+                    <div class="action-group">
+                        <button id="btn-start" class="action-btn start-btn">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                            <span>Start</span>
+                        </button>
+                        <button id="btn-stop" class="action-btn stop-btn" disabled>
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"></rect></svg>
+                            <span>Stop</span>
+                        </button>
+                        <button id="btn-reset" class="action-btn reset-btn">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+                            <span>Reset</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- WORKSPACE -->
+            <div class="workspace">
+
+                <!-- VIDEO FEED -->
+                <div class="feed-card">
+                    <div class="feed-topbar">
+                        <div class="feed-status" id="feed-status">
+                            <span class="feed-dot idle"></span>
+                            <span class="feed-label">System Idle</span>
+                        </div>
+                        <div class="feed-meta">
+                            <span class="feed-source-tag" id="feed-source-tag">— No Source —</span>
+                        </div>
+                    </div>
+                    <div class="feed-body" id="feed-body">
+                        <div class="feed-offline" id="feed-offline">
+                            <div class="offline-icon">
+                                <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                            </div>
+                            <h3>Feed Offline</h3>
+                            <p>Select a camera from the dropdown above, then click <strong>Start</strong> to begin AI monitoring.</p>
+                        </div>
+                        <img id="video-stream" src="" alt="Live Surveillance Feed" class="hidden">
+                    </div>
+                </div>
+
+                <!-- SIDE COLUMN -->
+                <div class="side-col">
+
+                    <!-- ALERT PANEL -->
+                    <div class="panel alert-panel-card">
+                        <div class="panel-header">
+                            <div class="ph-left">
+                                <div class="ph-icon alert-icon-wrap">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                                </div>
+                                <span class="ph-title">Active Alerts</span>
+                                <span class="counter-badge" id="active-alert-count">0</span>
+                            </div>
+                            <div class="live-tag" id="live-tag">
+                                <span class="live-pulse"></span>
+                                <span>LIVE</span>
+                            </div>
+                        </div>
+                        <div class="panel-body scrollable" id="alert-panel-body">
+                            <div class="empty-state" id="no-alerts-msg">
+                                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                                <span>All clear — no threats detected</span>
+                            </div>
+                            <ul id="alert-list" class="alert-list"></ul>
+                        </div>
+                    </div>
+
+                    <!-- OBJECTS PANEL -->
+                    <div class="panel objects-panel-card">
+                        <div class="panel-header">
+                            <div class="ph-left">
+                                <div class="ph-icon obj-icon-wrap">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                                </div>
+                                <span class="ph-title">In-Frame Objects</span>
+                            </div>
+                        </div>
+                        <div class="panel-body" id="objects-panel-body">
+                            <div class="empty-state" id="no-objects-msg">
+                                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+                                <span>No objects detected in frame</span>
+                            </div>
+                            <div id="detected-objects-grid" class="objects-grid hidden"></div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ─── PAGE 2: HISTORY ─── -->
+        <section id="page-history" class="page">
+            <div class="topbar">
+                <div class="topbar-left">
+                    <div class="page-heading">
+                        <h1>Alert History</h1>
+                        <p>Persistent log of all flagged surveillance events</p>
+                    </div>
+                </div>
+                <div class="topbar-right">
+                    <button id="btn-clear-history" class="action-btn stop-btn">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                        <span>Clear History</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- STAT CARDS -->
+            <div class="stat-row">
+                <div class="stat-card stat-blue">
+                    <div class="stat-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path></svg>
+                    </div>
+                    <div class="stat-body">
+                        <span class="stat-label">Total Alerts</span>
+                        <span class="stat-value" id="metric-total-alerts">0</span>
+                        <span class="stat-sub">All-time (CSV log)</span>
+                    </div>
+                </div>
+                <div class="stat-card stat-red">
+                    <div class="stat-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                    </div>
+                    <div class="stat-body">
+                        <span class="stat-label">Today's Alerts</span>
+                        <span class="stat-value" id="metric-today-alerts">0</span>
+                        <span class="stat-sub">Current 24h window</span>
+                    </div>
+                </div>
+                <div class="stat-card stat-yellow">
+                    <div class="stat-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+                    </div>
+                    <div class="stat-body">
+                        <span class="stat-label">Last Flagged Item</span>
+                        <span class="stat-value" id="metric-last-alert-type">—</span>
+                        <span class="stat-sub">Most recent category</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CHART -->
+            <div class="panel chart-panel">
+                <div class="panel-header">
+                    <div class="ph-left">
+                        <div class="ph-icon">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                        </div>
+                        <span class="ph-title">Detection Frequency by Object Type</span>
+                    </div>
+                </div>
+                <div class="chart-area">
+                    <canvas id="alert-chart"></canvas>
+                </div>
+            </div>
+
+            <!-- TABLE -->
+            <div class="panel table-panel">
+                <div class="table-scroll">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Object Type</th>
+                                <th>Source</th>
+                                <th>Threat Level</th>
+                                <th>Status / Verification</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-table-body">
+                            <tr><td colspan="6" class="table-empty-cell">No historical alerts recorded.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ─── PAGE 3: SETTINGS ─── -->
+        <section id="page-settings" class="page">
+            <div class="topbar">
+                <div class="topbar-left">
+                    <div class="page-heading">
+                        <h1>Detection Settings</h1>
+                        <p>Tune AI thresholds in real-time — no restart required</p>
+                    </div>
+                </div>
+                <div class="topbar-right">
+                    <button id="btn-save-settings" class="action-btn start-btn">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                        <span>Apply Settings</span>
+                    </button>
+                </div>
+            </div>
+
+            <div id="settings-saved-banner" class="settings-banner hidden">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                <span>Settings applied — detection engine updated instantly.</span>
+            </div>
+
+            <div class="settings-grid">
+
+                <div class="setting-block">
+                    <div class="setting-header">
+                        <div class="setting-icon-wrap">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="3"></circle></svg>
+                        </div>
+                        <div>
+                            <h3>Abandonment Distance</h3>
+                            <p>Pixel distance that triggers the unattended timer</p>
+                        </div>
+                        <span class="setting-val-badge" id="val-distance">200 px</span>
+                    </div>
+                    <div class="slider-track-wrap">
+                        <span class="slider-bound">50</span>
+                        <input type="range" class="styled-range" id="slider-distance" min="50" max="500" step="10" value="200">
+                        <span class="slider-bound">500</span>
+                    </div>
+                    <p class="setting-hint">Lower = triggers sooner when person walks away. Higher = requires more separation.</p>
+                </div>
+
+                <div class="setting-block">
+                    <div class="setting-header">
+                        <div class="setting-icon-wrap">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                        </div>
+                        <div>
+                            <h3>Abandonment Timer</h3>
+                            <p>Seconds before a CRITICAL alert fires</p>
+                        </div>
+                        <span class="setting-val-badge" id="val-time">15 s</span>
+                    </div>
+                    <div class="slider-track-wrap">
+                        <span class="slider-bound">5s</span>
+                        <input type="range" class="styled-range" id="slider-time" min="5" max="60" step="1" value="15">
+                        <span class="slider-bound">60s</span>
+                    </div>
+                    <p class="setting-hint">Increase for busy areas to reduce false positives. Decrease for high-security zones.</p>
+                </div>
+
+                <div class="setting-block">
+                    <div class="setting-header">
+                        <div class="setting-icon-wrap">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                        </div>
+                        <div>
+                            <h3>Detection Confidence</h3>
+                            <p>Minimum YOLO confidence to accept a detection</p>
+                        </div>
+                        <span class="setting-val-badge" id="val-conf">50%</span>
+                    </div>
+                    <div class="slider-track-wrap">
+                        <span class="slider-bound">20%</span>
+                        <input type="range" class="styled-range" id="slider-conf" min="20" max="90" step="5" value="50">
+                        <span class="slider-bound">90%</span>
+                    </div>
+                    <p class="setting-hint">Higher = fewer but more certain detections. Lower = catch more objects but may include noise.</p>
+                </div>
+
+            </div>
+
+            <!-- INFO CARDS -->
+            <div class="info-row">
+                <div class="info-card">
+                    <div class="info-card-icon model-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
+                    </div>
+                    <div>
+                        <h4>YOLOv8m Model</h4>
+                        <p>Medium variant — 45.1% mAP, ~85 FPS on GPU. Auto-downloads on first launch.</p>
+                    </div>
+                </div>
+                <div class="info-card">
+                    <div class="info-card-icon track-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"></path><path d="M13 13l6 6"></path></svg>
+                    </div>
+                    <div>
+                        <h4>ByteTrack Enabled</h4>
+                        <p>Persistent object IDs across frames — eliminates duplicate alerts and ghost detections.</p>
+                    </div>
+                </div>
+                <div class="info-card">
+                    <div class="info-card-icon csv-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                    </div>
+                    <div>
+                        <h4>CSV Persistence</h4>
+                        <p>Every alert is written to <code>alert_log.csv</code> — survives app restarts and session changes.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<script src="/static/app.js?v=23"></script>
+</body>
+</html>

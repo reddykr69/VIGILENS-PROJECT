@@ -34,4 +34,4 @@ while True:
         break
 
 cap.release()
-cv2.destroyAllWindows()azs
+cv2.destroyAllWindows()

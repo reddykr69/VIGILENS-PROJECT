@@ -1,0 +1,23 @@
+# VigiLens ByteTrack Configuration
+# Optimized for abandoned object detection scenarios
+
+tracker_type: bytetrack
+
+# First-stage association — high confidence detections
+track_high_thresh: 0.5
+
+# Second-stage association — recovers occluded/low-confidence detections
+track_low_thresh: 0.1
+
+# Minimum confidence to initialize a new track
+new_track_thresh: 0.6
+
+# Frames to keep lost tracks alive (2 seconds at 30fps)
+# Critical for abandonment detection — keeps tracks through brief occlusions
+track_buffer: 60
+
+# IoU matching threshold for association
+match_thresh: 0.8
+
+# Fuse detection score with motion/IoU for matching (required for newer Ultralytics versions)
+fuse_score: True
