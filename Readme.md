@@ -68,7 +68,7 @@ The system combines object detection, object tracking, ownership association, an
 
 |-------|-----------|
 
-| \*(Add Screenshot)\* | \*(Add Screenshot)\* |
+| ![Login Screen](images/login.png) | \*(Add Screenshot)\* |
 
 
 
